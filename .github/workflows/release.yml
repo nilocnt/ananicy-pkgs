@@ -33,17 +33,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
-      - name: Select release tag
+      - name: Resolve release tag
         id: tag
+        env:
+          REQUESTED_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          tag="$REQUESTED_TAG"
-          if [[ "$tag" == release-* ]]; then
-            tag="${tag#release-}"
-          fi
-          git fetch --tags --force
-          git checkout --force "refs/tags/$tag"
+          tag="${REQUESTED_TAG#release-}"
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
 
       - name: Build packages

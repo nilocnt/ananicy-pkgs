@@ -40,10 +40,10 @@ The package declares its runtime dependencies in `DEBIAN/control`, including `sy
 
 ## Installation
 
-Download the latest package from the [GitHub Releases page](https://github.com/nilocnt/ananicy-debian/releases/latest), then install it with:
+Download the latest package from the [GitHub Releases page](https://github.com/nilocnt/ananicy-pkgs/releases/latest), then install it with:
 
 ```bash
-sudo apt install ./ananicy-debian_VERSION_amd64.deb
+sudo apt install ./ananicy-pkgs_VERSION_amd64.deb
 ```
 
 The package enables and starts `ananicy-cpp.service` automatically when systemd is available.
@@ -135,14 +135,14 @@ tar --exclude=.git --exclude=.github --exclude=.gitignore \
     --exclude=README.md --exclude=LICENSE \
     -cf - . | tar -xf - -C "$staging_dir"
 dpkg-deb --build --root-owner-group \
-    "$staging_dir" ../ananicy-debian_VERSION_amd64.deb
+    "$staging_dir" ../ananicy-pkgs_VERSION_amd64.deb
 ```
 
 Inspect the generated package with:
 
 ```bash
-dpkg-deb --info ../ananicy-debian_VERSION_amd64.deb
-dpkg-deb --contents ../ananicy-debian_VERSION_amd64.deb
+dpkg-deb --info ../ananicy-pkgs_VERSION_amd64.deb
+dpkg-deb --contents ../ananicy-pkgs_VERSION_amd64.deb
 ```
 
 Generated packages and build artifacts are excluded by `.gitignore`.

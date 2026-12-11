@@ -30,6 +30,6 @@ tar \
     -cf - . | tar -xf - -C "$stage"
 
 mkdir -p "$outdir"
-deb="$outdir/ananicy-debian_${version}_${arch}.deb"
+deb="$outdir/ananicy-pkgs_${version}_${arch}.deb"
 dpkg-deb --build --root-owner-group "$stage" "$deb"
 echo "$deb"

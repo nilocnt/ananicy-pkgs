@@ -40,13 +40,13 @@ The package declares its runtime dependencies in `DEBIAN/control`, including `sy
 
 ## Installation
 
-Download the latest package from the [GitHub Releases page](https://github.com/nilocnt/ananicy-debian/releases/latest), then install it with:
+Download the latest package from the [GitHub Releases page](https://github.com/nilocnt/ananicy-pkgs/releases/latest), then install it with:
 
 ```bash
-sudo apt install ./ananicy-debian_1.2.50-1_amd64.deb
+sudo apt install ./ananicy-pkgs_1.2.50-1_amd64.deb
 ```
 ```bash
-sudo dnf install ./ananicy-cpp-1.2.50-1.fc45.x86_64.rpm
+sudo dnf install ./ananicy-pkgs_1.2.50-1.fc45.x86_64.rpm
 ```
 
 The package enables and starts `ananicy-cpp.service` automatically when systemd is available.
@@ -144,8 +144,8 @@ Requires `dpkg-deb`:
 Inspect the generated package with:
 
 ```bash
-dpkg-deb --info dist/ananicy-debian_*_amd64.deb
-dpkg-deb --contents dist/ananicy-debian_*_amd64.deb
+dpkg-deb --info dist/ananicy-pkgs_*_amd64.deb
+dpkg-deb --contents dist/ananicy-pkgs_*_amd64.deb
 ```
 
 ### RPM package
@@ -159,8 +159,8 @@ Requires `rpmbuild` and `systemd-rpm-macros`:
 Inspect the generated package with:
 
 ```bash
-rpm -qip dist/ananicy-cpp-*.rpm
-rpm -qlp dist/ananicy-cpp-*.rpm
+rpm -qip dist/ananicy-pkgs_*.rpm
+rpm -qlp dist/ananicy-pkgs_*.rpm
 ```
 
 Generated packages and build artifacts are excluded by `.gitignore`.
@@ -177,7 +177,7 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS
 
 sudo rpm --import ananicy-pkgs-signing.asc
-rpm -K ananicy-cpp-*.rpm
+rpm -K ananicy-pkgs_*.rpm
 ```
 
 ## Releasing

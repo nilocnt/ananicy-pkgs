@@ -37,4 +37,9 @@ rpmbuild -bb "$topdir/SPECS/ananicy-cpp.spec" \
     --define "pkg_version $version" \
     --define "pkg_release $release"
 
-find "$topdir/RPMS" -name '*.rpm' -exec cp -v {} "$outdir/" \;
+# The internal RPM package name stays ananicy-cpp so upgrades keep working;
+# only the file name follows the repository name.
+while IFS= read -r -d '' rpm; do
+    base="$(basename "$rpm")"
+    cp -v "$rpm" "$outdir/ananicy-pkgs_${base#ananicy-cpp-}"
+done < <(find "$topdir/RPMS" -name '*.rpm' -print0)
