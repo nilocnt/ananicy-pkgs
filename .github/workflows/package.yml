@@ -1,4 +1,4 @@
-name: Build and validate Debian package
+name: Build and validate packages
 
 on:
   push:
@@ -24,22 +24,49 @@ jobs:
           sudo apt-get install --no-install-recommends -y lintian
 
       - name: Build package
-        run: |
-          mkdir -p "$RUNNER_TEMP/ananicy-debian"
-          tar --exclude=.git --exclude=.github --exclude=.gitignore --exclude=README.md --exclude=LICENSE -cf - . | tar -xf - -C "$RUNNER_TEMP/ananicy-debian"
-          dpkg-deb --build --root-owner-group "$RUNNER_TEMP/ananicy-debian" ananicy-debian.deb
+        run: ./scripts/build-deb.sh
 
       - name: Validate package metadata
         run: |
-          dpkg-deb --info ananicy-debian.deb
-          dpkg-deb --contents ananicy-debian.deb
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
 
       - name: Run lintian
-        run: lintian --tag-display-limit 0 ananicy-debian.deb
+        run: lintian --tag-display-limit 0 dist/*.deb
 
       - name: Upload Debian package
         uses: actions/upload-artifact@v4
         with:
           name: ananicy-debian
-          path: ananicy-debian.deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  rpm:
+    name: RPM package
+    runs-on: ubuntu-latest
+    container: fedora:45
+
+    steps:
+      - name: Install Git
+        run: dnf -y install git tar gzip
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install RPM build tools
+        run: dnf -y install rpm-build systemd-rpm-macros
+
+      - name: Build package
+        run: ./scripts/build-rpm.sh
+
+      - name: Validate package metadata
+        run: |
+          rpm -qip dist/*.rpm
+          rpm -qlp dist/*.rpm
+
+      - name: Upload RPM package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ananicy-cpp-rpm
+          path: dist/*.rpm
           if-no-files-found: error

@@ -27,11 +27,11 @@ This repository is a *downstream* packaging project. It combines the Ananicy-CPP
 
 ## What's Changed
 
-- [1.1.49](https://github.com/CachyOS/ananicy-rules/releases/tag/1.1.49)
+- [1.1.50](https://github.com/CachyOS/ananicy-rules/releases/tag/1.1.50)
 
 ## Requirements
 
-- Debian or a Debian-based distribution.
+- Debian-based or Fedora-based distribution.
 - `systemd`.
 - `amd64` architecture.
 - Root or `sudo` access.
@@ -43,10 +43,10 @@ The package declares its runtime dependencies in `DEBIAN/control`, including `sy
 Download the latest package from the [GitHub Releases page](https://github.com/nilocnt/ananicy-debian/releases/latest), then install it with:
 
 ```bash
-sudo apt install ./ananicy-debian_1.2.49-1_amd64.deb
+sudo apt install ./ananicy-debian_1.2.50-1_amd64.deb
 ```
 ```bash
-sudo dnf install ./ananicy-cpp-1.2.49-1.fc45.x86_64.rpm
+sudo dnf install ./ananicy-cpp-1.2.50-1.fc45.x86_64.rpm
 ```
 
 The package enables and starts `ananicy-cpp.service` automatically when systemd is available.
@@ -127,25 +127,40 @@ The service runs:
 /usr/bin/ananicy-cpp start
 ```
 
-## Building the package
+## Building the packages
 
-This repository contains a prepared Debian package tree. Build it from a clean staging directory so repository metadata and root-level documentation are not included in the package:
+This repository contains a prepared package tree. The build scripts copy it into a
+clean staging directory so repository metadata and root-level documentation are not
+included in the packages, then write the results to `dist/`.
+
+### Debian package
+
+Requires `dpkg-deb`:
 
 ```bash
-staging_dir="$(mktemp -d)"
-trap 'rm -rf "$staging_dir"' EXIT
-tar --exclude=.git --exclude=.github --exclude=.gitignore \
-    --exclude=README.md --exclude=LICENSE \
-    -cf - . | tar -xf - -C "$staging_dir"
-dpkg-deb --build --root-owner-group \
-    "$staging_dir" ../ananicy-debian_VERSION_amd64.deb
+./scripts/build-deb.sh
 ```
 
 Inspect the generated package with:
 
 ```bash
-dpkg-deb --info ../ananicy-debian_VERSION_amd64.deb
-dpkg-deb --contents ../ananicy-debian_VERSION_amd64.deb
+dpkg-deb --info dist/ananicy-debian_*_amd64.deb
+dpkg-deb --contents dist/ananicy-debian_*_amd64.deb
+```
+
+### RPM package
+
+Requires `rpmbuild` and `systemd-rpm-macros`:
+
+```bash
+./scripts/build-rpm.sh
+```
+
+Inspect the generated package with:
+
+```bash
+rpm -qip dist/ananicy-cpp-*.rpm
+rpm -qlp dist/ananicy-cpp-*.rpm
 ```
 
 Generated packages and build artifacts are excluded by `.gitignore`.
