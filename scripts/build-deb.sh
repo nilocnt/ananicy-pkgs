@@ -25,6 +25,7 @@ tar \
     --exclude=./LICENSE \
     --exclude=./rpm \
     --exclude=./scripts \
+    --exclude=./keys \
     --exclude=./dist \
     -cf - . | tar -xf - -C "$stage"
 
