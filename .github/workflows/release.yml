@@ -79,14 +79,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" \
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" --repo "$REPO" --clobber \
               dist/*.deb dist/*.rpm dist/SHA256SUMS dist/SHA256SUMS.asc \
-              keys/ananicy-pkgs-signing.asc --clobber
+              keys/ananicy-pkgs-signing.asc
           else
-            gh release create "$TAG" \
+            gh release create "$TAG" --repo "$REPO" \
               --verify-tag \
               --title "$TAG" \
               --generate-notes \
