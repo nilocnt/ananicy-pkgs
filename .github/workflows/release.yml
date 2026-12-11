@@ -1,0 +1,97 @@
+name: Release signed packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'release-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag existente para publicar (ex.: v1.2.50-1)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: fedora:45
+    env:
+      REQUESTED_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Install build and signing tools
+        run: dnf -y install git tar gzip dpkg rpm-build systemd-rpm-macros gnupg2 rpm-sign gh
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select release tag
+        id: tag
+        run: |
+          set -euo pipefail
+          tag="$REQUESTED_TAG"
+          if [[ "$tag" == release-* ]]; then
+            tag="${tag#release-}"
+          fi
+          git fetch --tags --force
+          git checkout --force "refs/tags/$tag"
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Build packages
+        run: |
+          ./scripts/build-deb.sh
+          ./scripts/build-rpm.sh
+
+      - name: Import signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "::error::Configure o secret GPG_PRIVATE_KEY antes de publicar."
+            exit 1
+          fi
+          install -d -m 700 "$HOME/.gnupg"
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+
+      - name: Sign artifacts
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+        run: |
+          if [ -z "${GPG_PASSPHRASE:-}" ] || [ -z "${GPG_KEY_ID:-}" ]; then
+            echo "::error::Configure os secrets GPG_PASSPHRASE e GPG_KEY_ID."
+            exit 1
+          fi
+          pass="$(mktemp)"
+          trap 'rm -f "$pass"' EXIT
+          printf '%s' "$GPG_PASSPHRASE" > "$pass"
+          export GPG_PASSPHRASE_FILE="$pass"
+          ./scripts/sign-artifacts.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              dist/*.deb dist/*.rpm dist/SHA256SUMS dist/SHA256SUMS.asc \
+              keys/ananicy-pkgs-signing.asc --clobber
+          else
+            gh release create "$TAG" \
+              --verify-tag \
+              --title "$TAG" \
+              --generate-notes \
+              dist/*.deb dist/*.rpm dist/SHA256SUMS dist/SHA256SUMS.asc \
+              keys/ananicy-pkgs-signing.asc
+          fi

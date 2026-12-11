@@ -165,6 +165,28 @@ rpm -qlp dist/ananicy-cpp-*.rpm
 
 Generated packages and build artifacts are excluded by `.gitignore`.
 
+## Verificação de assinatura
+
+Os releases são assinados com a chave pública
+[`keys/ananicy-pkgs-signing.asc`](keys/ananicy-pkgs-signing.asc). O RPM tem
+assinatura OpenPGP embutida e os checksums de todos os artefatos são assinados
+em separado.
+
+```bash
+gpg --verify SHA256SUMS.asc SHA256SUMS
+sha256sum -c SHA256SUMS
+
+sudo rpm --import ananicy-pkgs-signing.asc
+rpm -K ananicy-cpp-*.rpm
+```
+
+## Releasing
+
+Tags `v*` disparam o workflow `release.yml`, que constrói os pacotes, assina o
+RPM, gera `SHA256SUMS.asc` e publica os artefatos em um GitHub Release. Os
+secrets necessários no repositório são `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE` e
+`GPG_KEY_ID`.
+
 ## Package layout
 
 ```text
