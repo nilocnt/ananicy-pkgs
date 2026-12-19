@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 %{!?pkg_version:%global pkg_version 1.2.50}
-%{!?pkg_release:%global pkg_release 1}
+%{!?pkg_release:%global pkg_release 2}
 
 Name:           ananicy-cpp
 Version:        %{pkg_version}
@@ -52,7 +52,6 @@ fi
 %config(noreplace) /etc/ananicy.d/00-types.types
 /etc/ananicy.d/sort-games.sh
 /etc/ananicy.d/00-default/
-/etc/security/limits.d/20-audio.conf
 /usr/bin/ananicy-cpp
 /usr/lib/systemd/system/ananicy-cpp.service
 %{_presetdir}/90-ananicy-cpp.preset
@@ -61,6 +60,9 @@ fi
 /usr/share/metainfo/io.github.nilocnt.ananicy-debian.metainfo.xml
 
 %changelog
+* Sat Dec 19 2026 nilocnt <nilocnt@gmail.com> - 1.2.50-2
+- Remove audio priority limits configuration that could interfere with Bluetooth audio.
+
 * Fri Dec 11 2026 nilocnt <nilocnt@gmail.com> - 1.2.50-1
 - Update the CachyOS rules to 1.1.50.
 - Add Hyprland and Dux Shell rules.

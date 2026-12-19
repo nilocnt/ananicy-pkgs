@@ -43,10 +43,10 @@ The package declares its runtime dependencies in `DEBIAN/control`, including `sy
 Download the latest package from the [GitHub Releases page](https://github.com/nilocnt/ananicy-pkgs/releases/latest), then install it with:
 
 ```bash
-sudo apt install ./ananicy-pkgs_1.2.50-1_amd64.deb
+sudo apt install ./ananicy-pkgs_1.2.50-2_amd64.deb
 ```
 ```bash
-sudo dnf install ./ananicy-pkgs_1.2.50-1.fc45.x86_64.rpm
+sudo dnf install ./ananicy-pkgs_1.2.50-2.fc45.x86_64.rpm
 ```
 
 The package enables and starts `ananicy-cpp.service` automatically when systemd is available.
@@ -197,8 +197,7 @@ DEBIAN/
 ├── postrm
 └── prerm
 etc/
-├── ananicy.d/
-└── security/limits.d/
+└── ananicy.d/
 usr/
 ├── bin/
 │   └── ananicy-cpp

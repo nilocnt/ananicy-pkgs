@@ -157,8 +157,7 @@ DEBIAN/
 ├── postrm
 └── prerm
 etc/
-├── ananicy.d/
-└── security/limits.d/
+└── ananicy.d/
 usr/
 ├── bin/
 │   └── ananicy-cpp
